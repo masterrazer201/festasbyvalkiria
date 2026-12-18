@@ -11,6 +11,57 @@ const titleCase=(s)=>s.charAt(0).toUpperCase()+s.slice(1);
 const portfolioQuery=document.getElementById('portfolio-query');
 const portfolioQueryClear=document.getElementById('portfolio-search-clear');
 const normalizeQuery=(s)=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const savedKey='valkiria.favoritos.v1';
+const saved=new Set();
+try{
+ const data=JSON.parse(localStorage.getItem(savedKey)||'[]');
+ if(Array.isArray(data))allCards.forEach(e=>{if(data.includes(e.file))saved.add(e.file)});
+}catch{}
+const picks=()=>allCards.filter(e=>saved.has(e.file));
+const references=()=>picks().map(e=>e.title).join(', ');
+const shelf=document.createElement('details');
+shelf.className='fbv-shelf';
+shelf.innerHTML='<summary></summary><p></p><div class="fbv-list"></div><a class="cta cta-coral">Enviar favoritos pelo WhatsApp ↗</a>';
+grid.before(shelf);
+const quotePicks=document.createElement('label');
+quotePicks.className='fbv-include';
+quotePicks.innerHTML='<input type="checkbox" checked> <span></span>';
+document.querySelector('.form-note').before(quotePicks);
+const heart=document.createElement('button');
+heart.type='button';heart.className='fbv-heart';
+document.getElementById('lightbox').prepend(heart);
+let persistent=true;
+function paintHeart(el,e){
+ const on=saved.has(e.file);
+ el.setAttribute('aria-pressed',String(on));
+ el.setAttribute('aria-label',(on?'Remover dos favoritos: ':'Favoritar: ')+e.title);
+ el.textContent=on?'♥':'♡';
+}
+function syncPicks(){
+ shelf.querySelector('summary').textContent='Meus favoritos ('+saved.size+')';
+ shelf.querySelector('p').textContent=saved.size?(persistent?'Salvos neste navegador.':'Salvos só enquanto esta página estiver aberta.'):'Toque no coração de uma foto para guardar sua inspiração.';
+ const list=shelf.querySelector('div');
+ list.replaceChildren();
+ picks().forEach(e=>{
+  const remove=document.createElement('button');remove.type='button';
+  remove.textContent=e.title+' ×';remove.setAttribute('aria-label','Retirar '+e.title);
+  remove.onclick=()=>{togglePick(e);shelf.querySelector('summary').focus()};
+  list.append(remove);
+ });
+ const send=shelf.querySelector('a');
+ send.hidden=quotePicks.hidden=!saved.size;
+ send.href='https://wa.me/'+PHONE+'?text='+encodeURIComponent('Olá! Gostei destas decorações do portfólio: '+references()+'. Podemos conversar sobre um orçamento?');
+ quotePicks.querySelector('span').textContent='Incluir meus favoritos no pedido: '+references();
+}
+function togglePick(e){
+ if(saved.has(e.file))saved.delete(e.file);else saved.add(e.file);
+ try{localStorage.setItem(savedKey,JSON.stringify([...saved]));persistent=true}catch{persistent=false}
+ grid.querySelectorAll('.fbv-heart').forEach((el,i)=>paintHeart(el,showing[i]));
+ if(showing[current])paintHeart(heart,showing[current]);
+ syncPicks();
+}
+heart.onclick=()=>togglePick(showing[current]);
+syncPicks();
 let queryText='';
 function drawGallery(){
   const matched=allCards.filter(e=>(selection==='all'||e.categories.includes(selection))&&normalizeQuery(e.title).includes(queryText));
@@ -28,12 +79,15 @@ function drawGallery(){
   showing=expanded?matched:matched.slice(0,9);
   grid.replaceChildren();
   showing.forEach((entry,i)=>{
-    const btn=document.createElement('button');btn.type='button';btn.className='gallery-card';btn.setAttribute('aria-label',`Ver foto da decoração ${entry.title}`);
+    const btn=document.createElement('button');btn.type='button';btn.className='fbv-open';btn.setAttribute('aria-label',`Ver foto da decoração ${entry.title}`);
     const im=document.createElement('img');im.src=`assets/portfolio/${encodeURIComponent(entry.file)}`;im.alt=`Decoração de festa tema ${entry.title} por Festas By Valkiria`;im.loading=i<3?'eager':'lazy';im.decoding='async';
     const caption=document.createElement('span');caption.className='gallery-caption';
     const txt=document.createElement('span');const small=document.createElement('small');small.textContent='PROJETO REAL';const strong=document.createElement('strong');strong.textContent=entry.title;txt.append(small,strong);
     const arrow=document.createElement('span');arrow.textContent='↗';arrow.className='gallery-arrow';
-    caption.append(txt,arrow);btn.append(im,caption);btn.addEventListener('click',()=>openLightbox(i));grid.append(btn);
+    caption.append(txt,arrow);btn.append(im,caption);btn.addEventListener('click',()=>openLightbox(i));const card=document.createElement('div');card.className='gallery-card';
+    const fav=document.createElement('button');fav.className='fbv-heart';fav.type='button';
+    paintHeart(fav,entry);fav.onclick=()=>togglePick(entry);
+    card.append(btn,fav);grid.append(card);
   });
   if(!matched.length){
     const empty=document.createElement('div');empty.className='gallery-empty';
@@ -50,7 +104,7 @@ portfolioQuery?.addEventListener('input',()=>{queryText=normalizeQuery(portfolio
 portfolioQueryClear?.addEventListener('click',()=>{portfolioQuery.value='';queryText='';portfolioQueryClear.hidden=true;expanded=false;drawGallery();portfolioQuery.focus()});
 drawGallery();
 const box=document.getElementById('lightbox'),boxImg=box.querySelector('img'),boxCap=box.querySelector('figcaption'),boxLink=box.querySelector('.lightbox-cta');
-function refreshLightbox(){const v=showing[current];if(!v)return;boxImg.src=`assets/portfolio/${encodeURIComponent(v.file)}`;boxImg.alt=`Decoração tema ${v.title}`;boxCap.textContent=v.title;const count=box.querySelector('.lightbox-count');if(count)count.textContent=`${current+1} de ${showing.length} · Portfólio real`;boxLink.href=`https://wa.me/${PHONE}?text=${encodeURIComponent('Olá! Vi a decoração tema '+v.title+' no site da Festas By Valkiria e gostaria de uma festa parecida.')}`}
+function refreshLightbox(){const v=showing[current];if(!v)return;paintHeart(heart,v);boxImg.src=`assets/portfolio/${encodeURIComponent(v.file)}`;boxImg.alt=`Decoração tema ${v.title}`;boxCap.textContent=v.title;const count=box.querySelector('.lightbox-count');if(count)count.textContent=`${current+1} de ${showing.length} · Portfólio real`;boxLink.href=`https://wa.me/${PHONE}?text=${encodeURIComponent('Olá! Vi a decoração tema '+v.title+' no site da Festas By Valkiria e gostaria de uma festa parecida.')}`}
 function openLightbox(index){restoreFocus=document.activeElement;current=index;refreshLightbox();box.hidden=false;document.body.classList.add('modal-open');box.querySelector('.lightbox-close').focus()}
 function closeLightbox(){box.hidden=true;boxImg.removeAttribute('src');document.body.classList.remove('modal-open');restoreFocus?.focus()}
 function moveLightbox(d){if(showing.length===0)return;current=(current+d+showing.length)%showing.length;refreshLightbox()}
@@ -71,7 +125,7 @@ Idade: ${g('idade')||'A definir'}
 Faixa de orçamento: ${g('faixa')||'A conversar'}
 Local da festa: ${g('local')||'A definir'}
 Detalhes: ${g('detalhes')||'A conversar'}`;
-const url=`https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`;window.location.assign(url)});
+const url=`https://wa.me/${PHONE}?text=${encodeURIComponent(message+(saved.size&&quotePicks.querySelector("input").checked?"\nFavoritos: "+references():""))}`;window.location.assign(url)});
 // Apenas elevações leves nos elementos do próprio site. Não usa bibliotecas nem canvas 3D.
 const mq=window.matchMedia('(prefers-reduced-motion: reduce)');
 if('IntersectionObserver' in window&&!mq.matches){const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed');observer.unobserve(e.target)}})},{threshold:.10});document.querySelectorAll('[data-reveal]').forEach(el=>observer.observe(el))}else document.querySelectorAll('[data-reveal]').forEach(el=>el.classList.add('revealed'));
@@ -546,3 +600,4 @@ if('IntersectionObserver' in window && nav){
     reset(current);current=null;
   });
 })();
+
