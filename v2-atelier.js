@@ -71,7 +71,7 @@ Idade: ${g('idade')||'A definir'}
 Faixa de orçamento: ${g('faixa')||'A conversar'}
 Local da festa: ${g('local')||'A definir'}
 Detalhes: ${g('detalhes')||'A conversar'}`;
-const url=`https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`;const popup=window.open(url,'_blank','noopener,noreferrer');if(!popup)window.location.assign(url)});
+const url=`https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`;window.location.assign(url)});
 // Apenas elevações leves nos elementos do próprio site. Não usa bibliotecas nem canvas 3D.
 const mq=window.matchMedia('(prefers-reduced-motion: reduce)');
 if('IntersectionObserver' in window&&!mq.matches){const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed');observer.unobserve(e.target)}})},{threshold:.10});document.querySelectorAll('[data-reveal]').forEach(el=>observer.observe(el))}else document.querySelectorAll('[data-reveal]').forEach(el=>el.classList.add('revealed'));
