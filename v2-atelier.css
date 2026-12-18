@@ -626,3 +626,30 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
   body.v26-motion-active .gallery-card:hover::before{opacity:1;}
   body.v26-motion-active .gallery-card .gallery-caption{z-index:2;}
 }
+
+
+/* Portfólio e avaliações — 2.8 */
+.fbv-open{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;padding:0;text-align:left}
+.gallery-card:after,.gallery-card:before{pointer-events:none}
+.fbv-open:focus-visible{outline:4px solid white;outline-offset:-5px}
+.gallery-card .fbv-heart,.lightbox .fbv-heart{position:absolute;top:14px;right:14px;border:1px solid #fff9;background:#fffaf4;color:#833c38;box-shadow:0 3px 14px #47211622;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:28px/1 sans-serif;z-index:4;padding:0;transition:background .2s,color .2s}
+.lightbox .fbv-heart{left:16px;right:auto}
+.fbv-heart[aria-pressed=true]{background:#9d4941;color:white}
+.fbv-shelf{margin:18px 0 24px;border-block:1px solid #835e4936;padding:5px 0;color:#674136;font-size:15px}
+.fbv-shelf summary{cursor:pointer;font-weight:800;padding:15px 0}
+.fbv-shelf p{margin:6px 0 14px}
+.fbv-list{display:flex;gap:8px;flex-wrap:wrap}
+.fbv-list button{border-radius:24px;border:1px solid #d4bcb3;background:#fffaf6;color:inherit;font:inherit;padding:12px 16px}
+.fbv-shelf a{margin:16px 0;max-width:100%;white-space:normal;text-align:center}
+.fbv-shelf a[hidden],.fbv-include[hidden]{display:none!important}
+#quote-form .fbv-include:not([hidden]){display:flex;align-items:flex-start;gap:10px;margin:18px 0;line-height:1.55;font-size:14px;text-transform:none;letter-spacing:normal}
+#quote-form .fbv-include input{appearance:auto;width:20px;height:20px;flex:none;margin:0;accent-color:#97463b}
+.fbv-reviews{background:#f4e9df;color:#493731;text-align:center;padding:clamp(65px,8vw,130px) 6vw}
+.fbv-reviews h2{font:500 clamp(44px,5vw,82px)/1.08 var(--serif);letter-spacing:-.045em;margin:18px auto}
+.fbv-reviews em{color:#9a5144}
+.fbv-reviews>div{display:grid;grid-template-columns:repeat(3,1fr);max-width:1250px;margin:45px auto 25px}
+.fbv-reviews blockquote{margin:0;padding:18px 3vw;font:500 clamp(24px,2.2vw,34px)/1.2 var(--serif);text-wrap:balance}
+.fbv-reviews blockquote+blockquote{border-left:1px solid #ccafa1}
+.fbv-reviews cite{display:block;font:700 14px/1.5 Manrope,sans-serif;margin-top:18px}
+.fbv-reviews a{display:inline-block;padding:16px;color:#824337;text-decoration:underline;text-underline-offset:5px;font-size:15px;font-weight:700}
+@media(max-width:740px){.fbv-reviews>div{grid-template-columns:1fr;margin:24px auto}.fbv-reviews blockquote+blockquote{border:0;border-top:1px solid #ccafa1}.fbv-reviews blockquote{padding:26px 4vw}.gallery-card .fbv-heart{top:7px;right:7px;width:44px;height:44px}}
